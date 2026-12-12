@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title id="pageTitle">CLASSIC ROCK Y ASSGARD | Menú Digital</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="js/tailwind-config.js"></script>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-red-600 selection:text-white">
+
+  <div class="checker-strip w-full"></div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 bg-chalkboard/95 backdrop-blur-md border-b border-zinc-800">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div id="brandIconBox" class="w-11 h-11 rounded-xl bg-gradient-to-br from-red-600 to-red-900 flex items-center justify-center border border-red-400/30 shadow-lg shrink-0">
+          <span id="brandIconEmoji" class="text-2xl">🤘</span>
+        </div>
+        <img id="headerBrandLogoImg" src="" alt="Logo Local" class="hidden h-12 sm:h-14 w-auto object-contain rounded-lg bg-black px-2 py-1 border border-zinc-700/80 shadow-md">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 id="headerBrandTitle" class="font-rock text-lg sm:text-2xl font-black tracking-wider text-white">CLASSIC ROCK Y ASSGARD</h1>
+            <span id="headerBrandBadge" class="hidden sm:inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest bg-red-600/20 text-red-400 border border-red-600/40 rounded">Bar & Grill</span>
+            <span id="cloudStatusDot" title="Estado de sincronización en nube" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+          </div>
+          <p id="headerBrandSubtitle" class="text-xs text-zinc-400">Menú digital · Pedidos en tu mesa</p>
+        </div>
+      </div>
+
+      <!-- View Switcher & Mesa Badge -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <div id="tableBadgeContainer" class="flex items-center gap-1.5 bg-zinc-900 border border-zinc-700 px-3 py-1.5 rounded-lg text-xs">
+          <span class="text-amber-400">📍</span>
+          <span id="currentTableLabel" class="font-semibold text-zinc-200">Selecciona tu mesa</span>
+          <select aria-label="Seleccionar mesa" id="headerTableSelect" onchange="setSelectedTable(this.value)" class="bg-transparent text-amber-400 font-bold focus:outline-none cursor-pointer ml-1"></select>
+          <button id="claimTableBtn" type="button" class="table-action" onclick="claimSelectedTable()" disabled>Ocupar mesa</button>
+          <p id="tableStateText" class="table-state w-full" role="status">Consultando disponibilidad…</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <div id="connectionMessage" class="role-message" role="status" hidden></div>
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+
+    <!-- MENU VIEW -->
+    <section id="menuView">
+      <div class="menu-hero mb-6">
+        <div class="flex items-center gap-4">
+          <img id="heroVenueLogoImg" src="" alt="Logo" class="hidden h-16 sm:h-20 w-auto object-contain rounded-xl bg-black px-3 py-1.5 border border-zinc-700 shadow-lg shrink-0">
+          <div>
+            <p class="hero-kicker">Bar &amp; Grill · Carta digital</p>
+            <h2 id="menuHeroHeading" class="font-display text-2xl sm:text-3xl font-bold uppercase tracking-wide text-white">
+              Nuestra Carta <span class="text-red-500">Classic Rock y Assgard</span>
+            </h2>
+            <p class="text-sm text-zinc-400">Explora la carta, elige tus favoritos y personaliza tu pedido antes de enviarlo a cocina.</p>
+          </div>
+        </div>
+
+        <div class="menu-controls">
+          <div class="menu-search">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg>
+            <input type="search" id="searchInput" oninput="renderProducts()" aria-label="Buscar platos o ingredientes" placeholder="Buscar plato o ingrediente..." class="bg-zinc-900 border border-zinc-700 focus:border-red-500 rounded-xl py-2 text-sm text-white placeholder-zinc-500">
+            <button id="clearMenuSearch" type="button" onclick="clearMenuFilters(false)" aria-label="Borrar búsqueda" hidden>✕</button>
+          </div>
+          <div class="category-scroll" role="group" aria-label="Categorías del menú">
+            <button onclick="setCategory('all')" data-cat="all" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-600 text-white">Todos</button>
+            <button onclick="setCategory('picadas')" data-cat="picadas" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-zinc-800 text-zinc-300 hover:bg-zinc-700">Picadas</button>
+            <button onclick="setCategory('burgers')" data-cat="burgers" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-zinc-800 text-zinc-300 hover:bg-zinc-700">Burgers & Sándwich</button>
+            <button onclick="setCategory('entradas')" data-cat="entradas" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-zinc-800 text-zinc-300 hover:bg-zinc-700">Entradas</button>
+            <button onclick="setCategory('bebidas')" data-cat="bebidas" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-zinc-800 text-zinc-300 hover:bg-zinc-700">Bebidas & Otros</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-section-heading"><h2 id="menuCategoryTitle">Todos los platos</h2><p id="menuResultsCount" class="text-sm text-zinc-400" aria-live="polite"></p></div>
+      <!-- Products Grid -->
+      <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer"><p id="footerBrand">Classic Rock y Assgard</p><p class="mt-1">Menú digital · Precios en pesos colombianos (COP)</p></footer>
+  <div id="menuToast" role="status" aria-live="polite" hidden></div>
+  <!-- Floating Cart Button -->
+  <button id="floatingCartBtn" onclick="toggleCartDrawer(true)" class="fixed bottom-5 right-5 z-40 bg-red-600 hover:bg-red-500 text-white px-5 py-3.5 rounded-full shadow-2xl border border-red-400/40 flex items-center gap-3 transition transform hover:scale-105">
+    <span class="text-xl">🛒</span>
+    <div class="text-left">
+      <div class="flex items-center gap-1.5">
+        <p class="text-[10px] uppercase tracking-wider text-red-100 leading-none">Mi Pedido</p>
+        <span id="floatingActiveDot" class="hidden w-2 h-2 rounded-full bg-amber-300 animate-ping" title="Tienes un pedido activo"></span>
+      </div>
+      <p id="floatingCartTotal" class="font-display text-base font-bold leading-tight">$0</p>
+    </div>
+    <span id="floatingCartCount" class="w-6 h-6 rounded-full bg-black/40 text-xs font-bold flex items-center justify-center">0</span>
+  </button>
+
+  <!-- Cart Drawer -->
+  <div id="cartDrawer" class="fixed inset-0 z-50 hidden">
+    <div onclick="toggleCartDrawer(false)" class="absolute inset-0 bg-black/75 backdrop-blur-sm"></div>
+    <div class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-surface border-l border-zinc-800 flex flex-col shadow-2xl">
+      <div class="p-4 border-b border-zinc-800 flex items-center justify-between">
+        <div>
+          <h3 class="font-display text-xl font-bold uppercase text-white">Mi Pedido • <span id="drawerTableTitle" class="text-amber-400">Selecciona tu mesa</span></h3>
+          <p class="text-xs text-zinc-400">Gestiona tu comanda, pide para llevar o modifica tu orden</p>
+        </div>
+        <button onclick="toggleCartDrawer(false)" class="w-8 h-8 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300">✕</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-4 space-y-4">
+        <!-- SECCIÓN DE PEDIDO ACTIVO DENTRO DE MI PEDIDO -->
+        <div id="drawerActiveOrderSection" class="hidden bg-zinc-900/95 border border-amber-500/40 rounded-xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+              Pedido enviado • <span id="drawerActiveOrderCode">#000</span>
+            </span>
+            <span id="drawerActiveOrderBadge" class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-amber-500/20 text-amber-300 border border-amber-500/30">
+              En espera
+            </span>
+          </div>
+
+          <p id="drawerActiveOrderStatusText" class="text-xs text-zinc-300"></p>
+
+          <ul id="drawerActiveOrderItems" class="space-y-1 border-y border-zinc-800 py-2 text-xs text-zinc-200"></ul>
+
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-zinc-400" id="drawerActiveOrderMeta"></span>
+            <span class="font-display text-base font-bold text-white" id="drawerActiveOrderTotal">$0</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button type="button" onclick="addMoreToActiveOrder()" class="py-2 px-2.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs font-bold text-white transition">
+              ➕ Añadir más cosas
+            </button>
+            <button type="button" id="drawerCancelOrderBtn" onclick="cancelActiveCustomerOrder()" class="py-2 px-2.5 rounded-lg bg-red-950/70 hover:bg-red-900/80 border border-red-600/50 text-xs font-bold text-red-300 transition">
+              ❌ Cancelar pedido
+            </button>
+          </div>
+        </div>
+
+        <!-- LISTA DE ITEMS EN CARRITO ACTUAL -->
+        <div id="cartItemsContainer" class="space-y-3"></div>
+      </div>
+
+      <div class="p-3 sm:p-4 border-t border-zinc-800 bg-chalkboard/95 space-y-2 max-h-[56vh] overflow-y-auto">
+        <!-- SELECTOR COMPACTO: EN MESA vs PARA LLEVAR -->
+        <div class="grid grid-cols-2 gap-1.5 bg-zinc-900/90 p-1 rounded-xl border border-zinc-800">
+          <button type="button" id="modeMesaBtn" onclick="setOrderDeliveryMode('mesa')" class="py-1.5 px-2.5 rounded-lg text-xs font-bold bg-red-600 text-white transition">
+            🍽️ En Mesa
+          </button>
+          <button type="button" id="modeTakeawayBtn" onclick="setOrderDeliveryMode('llevar')" class="py-1.5 px-2.5 rounded-lg text-xs font-bold text-zinc-300 hover:bg-zinc-800 transition">
+            🥡 Para Llevar
+          </button>
+        </div>
+
+        <!-- DATOS OPCIONALES PARA LLEVAR / DOMICILIO -->
+        <div id="takeawayNameBox" class="hidden bg-zinc-900/80 border border-amber-500/30 rounded-xl p-2 space-y-1.5">
+          <div class="grid grid-cols-2 gap-1.5">
+            <input type="text" id="takeawayCustomerName" placeholder="Nombre (Opcional)" class="w-full bg-zinc-950 border border-zinc-700 focus:border-amber-400 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none">
+            <input type="tel" id="takeawayCustomerPhone" placeholder="Celular (Opcional)" class="w-full bg-zinc-950 border border-zinc-700 focus:border-amber-400 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none">
+          </div>
+          <input type="text" id="takeawayCustomerAddress" placeholder="Dirección de la casa (Opcional)" class="w-full bg-zinc-950 border border-zinc-700 focus:border-amber-400 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none">
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between gap-1 mb-1">
+            <label class="text-[11px] font-bold uppercase tracking-wider text-amber-400 shrink-0">📝 Notas</label>
+            <div class="flex gap-1 overflow-x-auto">
+              <button type="button" onclick="appendOrderNote('Sin cebolla')" class="px-1.5 py-0.5 text-[10px] bg-zinc-800 hover:bg-zinc-700 rounded text-zinc-200 whitespace-nowrap">+ Sin cebolla</button>
+              <button type="button" onclick="appendOrderNote('Salsa aparte')" class="px-1.5 py-0.5 text-[10px] bg-zinc-800 hover:bg-zinc-700 rounded text-zinc-200 whitespace-nowrap">+ Salsa aparte</button>
+              <button type="button" onclick="appendOrderNote('Sin ají')" class="px-1.5 py-0.5 text-[10px] bg-zinc-800 hover:bg-zinc-700 rounded text-zinc-200 whitespace-nowrap">+ Sin ají</button>
+            </div>
+          </div>
+          <input type="text" id="orderGeneralNotes" placeholder="Notas opcionales para cocina..." class="w-full bg-zinc-900 border border-zinc-700 focus:border-amber-400 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none">
+        </div>
+
+        <div class="grid grid-cols-2 gap-1.5">
+          <div>
+            <label class="block text-[10px] text-zinc-400 mb-0.5">Mesa / Ubicación</label>
+            <select aria-label="Mesa para tu pedido" id="drawerTableSelect" onchange="setSelectedTable(this.value)" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none"></select>
+            <p id="drawerTableState" class="table-state" role="status"></p>
+          </div>
+          <div>
+            <label class="block text-[10px] text-zinc-400 mb-0.5">Método de Pago</label>
+            <select id="paymentMethodSelect" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none">
+              <option value="Efectivo">💵 Efectivo</option>
+              <option value="Nequi / Transferencia">📱 Nequi / Transferencia</option>
+              <option value="Datáfono / Tarjeta">💳 Datáfono / Tarjeta</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-0.5">
+          <span class="text-xs text-zinc-400">Total a pagar</span>
+          <span id="drawerTotalAmount" class="font-display text-xl font-bold text-white">$0</span>
+        </div>
+
+        <button onclick="submitOrder()" id="submitOrderBtn" class="w-full py-2.5 rounded-xl bg-red-600 hover:bg-red-500 font-display uppercase tracking-wider font-bold text-sm text-white shadow-lg transition">
+          🚀 Enviar Pedido a Cocina
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Product Customization Modal -->
+  <div id="productModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div onclick="closeProductModal()" class="absolute inset-0 bg-black/80 backdrop-blur-sm"></div>
+    <div class="relative bg-surface border border-zinc-700 rounded-2xl max-w-md w-full overflow-hidden shadow-2xl">
+      <div class="h-56 bg-zinc-900 relative">
+        <img id="modalProductImg" src="" alt="" class="w-full h-full object-cover">
+        <button onclick="closeProductModal()" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/70 text-white hover:bg-red-600">✕</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h3 id="modalProductName" class="font-display text-2xl font-bold uppercase text-white"></h3>
+            <p id="modalProductDesc" class="text-xs text-zinc-400 mt-1"></p>
+          </div>
+          <span id="modalProductPrice" class="font-display text-xl font-bold text-amber-400"></span>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-1.5">Notas específicas de este plato</label>
+          <div class="flex flex-wrap gap-1.5 mb-2">
+            <button type="button" onclick="appendItemNote('Sin cebolla')" class="px-2 py-1 text-[11px] bg-zinc-800 hover:bg-zinc-700 rounded text-zinc-300">Sin cebolla</button>
+            <button type="button" onclick="appendItemNote('Sin tomate')" class="px-2 py-1 text-[11px] bg-zinc-800 hover:bg-zinc-700 rounded text-zinc-300">Sin tomate</button>
+            <button type="button" onclick="appendItemNote('Sin salsas')" class="px-2 py-1 text-[11px] bg-zinc-800 hover:bg-zinc-700 rounded text-zinc-300">Sin salsas</button>
+            <button type="button" onclick="appendItemNote('Extra salsa')" class="px-2 py-1 text-[11px] bg-zinc-800 hover:bg-zinc-700 rounded text-zinc-300">Extra salsa</button>
+          </div>
+          <input type="text" id="modalItemNote" placeholder="Ej: Sin cebolla caramelizada..." class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none">
+        </div>
+
+        <div class="flex items-center justify-between pt-2">
+          <div class="flex items-center gap-3 bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-1.5">
+            <button type="button" onclick="changeModalQty(-1)" class="text-lg font-bold text-zinc-300 hover:text-white px-1">−</button>
+            <span id="modalItemQty" class="font-bold text-white w-5 text-center">1</span>
+            <button type="button" onclick="changeModalQty(1)" class="text-lg font-bold text-zinc-300 hover:text-white px-1">+</button>
+          </div>
+          <button type="button" onclick="confirmAddProduct()" class="px-6 py-3 rounded-xl bg-red-600 hover:bg-red-500 font-display uppercase tracking-wider font-bold text-white text-sm">
+            Agregar al Pedido
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/datos.js"></script>
+  <script src="js/firebase.js"></script>
+  <script src="js/cliente.js"></script>
+</body>
+</html>

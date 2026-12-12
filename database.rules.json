@@ -1,0 +1,121 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "classicRock": {
+      "menuItems": {
+        ".read": "auth != null",
+        ".write": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && root.child('classicRock/v2/roles').child(auth.uid).val() == 'cocina'"
+      },
+      "customPhotos": {
+        ".read": "auth != null",
+        ".write": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && root.child('classicRock/v2/roles').child(auth.uid).val() == 'cocina'"
+      },
+      "orders": {
+        ".read": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && root.child('classicRock/v2/roles').child(auth.uid).val() == 'cocina'",
+        ".write": false
+      },
+      "shiftTotals": {
+        ".read": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && root.child('classicRock/v2/roles').child(auth.uid).val() == 'cocina'",
+        ".write": false
+      },
+      "v2": {
+        "roles": {
+          "$uid": {
+            ".read": "auth != null && auth.uid == $uid",
+            ".write": false
+          }
+        },
+        "tables": {
+          ".read": "auth != null",
+          "$table": {
+            ".write": "($table == 'mesa-1' || $table == 'mesa-2' || $table == 'mesa-3' || $table == 'mesa-4' || $table == 'mesa-5' || $table == 'mesa-6' || $table == 'mesa-7' || $table == 'mesa-8' || $table == 'mesa-9' || $table == 'mesa-10' || $table == 'barra' || $table == 'classic-rock-1' || $table == 'classic-rock-2' || $table == 'assgard' || $table == 'lemon-tree-1' || $table == 'lemon-tree-2' || $table == 'orange-1' || $table == 'orange-2') && ((auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && root.child('classicRock/v2/roles').child(auth.uid).val() == 'cocina') || (auth != null && auth.token.firebase.sign_in_provider == 'anonymous' && newData.exists() && newData.child('ownerUid').val() == auth.uid && (!data.exists() || (data.child('ownerUid').val() == auth.uid && newData.child('occupiedAt').val() == data.child('occupiedAt').val()))))",
+            ".validate": "newData.hasChildren(['ownerUid','occupiedAt'])",
+            "ownerUid": {
+              ".validate": "newData.isString()"
+            },
+            "occupiedAt": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "orders": {
+          ".read": "(auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && root.child('classicRock/v2/roles').child(auth.uid).val() == 'cocina') || (auth != null && auth.token.firebase.sign_in_provider == 'anonymous' && query.orderByChild == 'ownerUid' && query.equalTo == auth.uid)",
+          ".indexOn": [
+            "ownerUid"
+          ],
+          "$order": {
+            ".read": "(auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && root.child('classicRock/v2/roles').child(auth.uid).val() == 'cocina') || (auth != null && auth.token.firebase.sign_in_provider == 'anonymous' && data.child('ownerUid').val() == auth.uid)",
+            ".write": "(auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && root.child('classicRock/v2/roles').child(auth.uid).val() == 'cocina') || (auth != null && auth.token.firebase.sign_in_provider == 'anonymous' && newData.exists() && newData.child('ownerUid').val() == auth.uid && ((!data.exists() && newData.child('status').val() == 'pending' && (newData.child('tableKey').val() == 'takeaway' || root.child('classicRock/v2/tables').child(newData.child('tableKey').val()).child('ownerUid').val() == auth.uid)) || (data.child('ownerUid').val() == auth.uid && data.child('status').val() == 'pending' && newData.child('tableKey').val() == data.child('tableKey').val() && newData.child('table').val() == data.child('table').val() && newData.child('paymentMethod').val() == data.child('paymentMethod').val() && newData.child('createdAtMs').val() == data.child('createdAtMs').val() && (newData.child('status').val() == 'cancelled' || (newData.child('status').val() == 'pending' && (newData.child('tableKey').val() == 'takeaway' || root.child('classicRock/v2/tables').child(newData.child('tableKey').val()).child('ownerUid').val() == auth.uid))))))",
+            ".validate": "newData.hasChildren(['ownerUid','status','tableKey','table','items','generalNotes','paymentMethod','total','createdAtMs','createdAt']) && ((newData.child('tableKey').val() == 'mesa-1' && newData.child('table').val() == 'Mesa 1') || (newData.child('tableKey').val() == 'mesa-2' && newData.child('table').val() == 'Mesa 2') || (newData.child('tableKey').val() == 'mesa-3' && newData.child('table').val() == 'Mesa 3') || (newData.child('tableKey').val() == 'mesa-4' && newData.child('table').val() == 'Mesa 4') || (newData.child('tableKey').val() == 'mesa-5' && newData.child('table').val() == 'Mesa 5') || (newData.child('tableKey').val() == 'mesa-6' && newData.child('table').val() == 'Mesa 6') || (newData.child('tableKey').val() == 'mesa-7' && newData.child('table').val() == 'Mesa 7') || (newData.child('tableKey').val() == 'mesa-8' && newData.child('table').val() == 'Mesa 8') || (newData.child('tableKey').val() == 'mesa-9' && newData.child('table').val() == 'Mesa 9') || (newData.child('tableKey').val() == 'mesa-10' && newData.child('table').val() == 'Mesa 10') || (newData.child('tableKey').val() == 'barra' && newData.child('table').val() == 'Barra') || (newData.child('tableKey').val() == 'classic-rock-1' && newData.child('table').val() == 'Classic Rock 1') || (newData.child('tableKey').val() == 'classic-rock-2' && newData.child('table').val() == 'Classic Rock 2') || (newData.child('tableKey').val() == 'assgard' && newData.child('table').val() == 'Assgard') || (newData.child('tableKey').val() == 'lemon-tree-1' && newData.child('table').val() == 'Lemon Tree 1') || (newData.child('tableKey').val() == 'lemon-tree-2' && newData.child('table').val() == 'Lemon Tree 2') || (newData.child('tableKey').val() == 'orange-1' && newData.child('table').val() == 'Orange 1') || (newData.child('tableKey').val() == 'orange-2' && newData.child('table').val() == 'Orange 2') || (newData.child('tableKey').val() == 'takeaway' && newData.child('table').val() == 'Para Llevar'))",
+            "ownerUid": {
+              ".validate": "newData.isString() && (!data.exists() || newData.val() == data.val())"
+            },
+            "status": {
+              ".validate": "newData.val() == 'pending' || newData.val() == 'preparing' || newData.val() == 'ready' || newData.val() == 'archived' || newData.val() == 'cancelled'"
+            },
+            "tableKey": {
+              ".validate": "newData.isString() && (!data.exists() || newData.val() == data.val()) && (newData.val() == 'mesa-1' || newData.val() == 'mesa-2' || newData.val() == 'mesa-3' || newData.val() == 'mesa-4' || newData.val() == 'mesa-5' || newData.val() == 'mesa-6' || newData.val() == 'mesa-7' || newData.val() == 'mesa-8' || newData.val() == 'mesa-9' || newData.val() == 'mesa-10' || newData.val() == 'barra' || newData.val() == 'classic-rock-1' || newData.val() == 'classic-rock-2' || newData.val() == 'assgard' || newData.val() == 'lemon-tree-1' || newData.val() == 'lemon-tree-2' || newData.val() == 'orange-1' || newData.val() == 'orange-2' || newData.val() == 'takeaway')"
+            },
+            "table": {
+              ".validate": "newData.isString() && newData.val().length <= 80 && (!data.exists() || newData.val() == data.val())"
+            },
+            "items": {
+              ".validate": "newData.hasChildren()",
+              "$item": {
+                ".validate": "newData.hasChildren(['id','name','price','qty','note'])",
+                "id": {
+                  ".validate": "newData.isString()"
+                },
+                "name": {
+                  ".validate": "newData.isString() && newData.val().length <= 200"
+                },
+                "price": {
+                  ".validate": "newData.isNumber() && newData.val() > 0"
+                },
+                "qty": {
+                  ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 1000"
+                },
+                "note": {
+                  ".validate": "newData.isString() && newData.val().length <= 300"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              }
+            },
+            "generalNotes": {
+              ".validate": "newData.isString() && newData.val().length <= 1500"
+            },
+            "paymentMethod": {
+              ".validate": "newData.val() == 'Efectivo' || newData.val() == 'Nequi / Transferencia' || newData.val() == 'Datáfono / Tarjeta'"
+            },
+            "total": {
+              ".validate": "newData.isNumber() && newData.val() > 0"
+            },
+            "createdAtMs": {
+              ".validate": "newData.isNumber()"
+            },
+            "createdAt": {
+              ".validate": "newData.isString()"
+            },
+            "readyAt": {
+              ".validate": "(auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && root.child('classicRock/v2/roles').child(auth.uid).val() == 'cocina') && newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "shiftStartedAt": {
+          ".read": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && root.child('classicRock/v2/roles').child(auth.uid).val() == 'cocina'",
+          ".write": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && root.child('classicRock/v2/roles').child(auth.uid).val() == 'cocina'",
+          ".validate": "newData.isNumber()"
+        }
+      }
+    }
+  }
+}
